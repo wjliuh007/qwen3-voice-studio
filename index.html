@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Qwen3-TTS Studio · 本地配音工作台</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f8;--panel:#fff;--text:#182332;--muted:#637083;--line:#dfe5ec;--accent:#175eac;--soft:#eaf3ff;--code:#142131;--radius:14px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main{max-width:1120px;margin:auto;padding:36px 24px 40px}header{margin-bottom:25px}.eyebrow{font-size:11px;font-weight:750;letter-spacing:2px;color:var(--accent)}h1{font-size:30px;letter-spacing:-.8px;line-height:1.25;margin:7px 0}h2{font-size:16px;margin:0 0 15px}p{margin:0;color:var(--muted)}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 3px 16px #1b365009}.section+.section{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}.row{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{margin-bottom:14px;min-width:0}label,.label{display:block;font-weight:650;margin-bottom:6px;font-size:13px}input:not([type=checkbox]):not([type=range]),select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1px solid #cfd8e4;border-radius:8px;padding:9px 11px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0 3px #175eac16}textarea{resize:vertical;min-height:90px}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#eef1f5;padding:4px;border-radius:10px;margin-bottom:10px}.tabs button{border:0;background:transparent;color:var(--muted);padding:10px 4px;font:inherit;font-weight:650;cursor:pointer;border-radius:7px}.tabs button.active{background:#fff;color:var(--accent);box-shadow:0 1px 5px #14213116}.hint{font-size:12px;color:var(--muted);margin-top:5px}.voices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.voice{cursor:pointer;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;color:var(--text);min-width:0}.voice b{display:block;font-size:12px;overflow-wrap:anywhere}.voice small{display:block;color:var(--muted);font-size:11px}.voice.active{background:var(--soft);border-color:var(--accent)}.voice.active b{color:var(--accent)}.speed{display:flex;align-items:center;gap:12px}.speed input{flex:1;min-width:0;accent-color:var(--accent)}.speed output{width:48px;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}.check{display:flex;gap:8px;align-items:center;font-weight:400;margin:9px 0}.check input{accent-color:var(--accent);width:16px;height:16px}.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.codehead h2{margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--text);border-radius:8px;padding:9px 13px;font:inherit;font-weight:650}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn:hover{filter:brightness(.96)}pre{background:var(--code);color:#d8e9fd;border-radius:10px;padding:18px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;font:13px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:200px}#modelName{font:12px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:#f0f4f8;border-radius:7px;padding:9px 11px;color:#405469;margin:10px 0 13px}.right{position:sticky;top:18px}.status{font-size:12px;min-height:20px;margin-top:8px;color:var(--muted)}.status.ok{color:#237247}.status.err{color:#a32828}.note{margin-top:16px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;font-size:12px;color:var(--muted);background:#fafbfd}.note strong{color:var(--text)}details{margin-top:18px}summary{cursor:pointer;font-weight:650}code{font:12px ui-monospace,Menlo,monospace}footer{font-size:12px;color:var(--muted);margin-top:20px}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}@media(max-width:800px){main{padding:22px 14px}.layout{grid-template-columns:1fr}.right{position:static}h1{font-size:25px}.panel{padding:16px}}@media(max-width:375px){.voices{grid-template-columns:repeat(2,minmax(0,1fr))}.row{grid-template-columns:1fr}}
+
+.connection{display:inline-flex;margin-top:12px;padding:4px 10px;border-radius:6px;background:#eaf0f6;color:var(--muted);font-size:12px;max-width:100%;overflow-wrap:anywhere}.connection.ok{color:#216640;background:#edf7ef}.connection.err{color:#a32828;background:#fff0ef}.runbar{margin-top:16px}.runbar .primary{width:100%;font-size:16px;padding:13px}.btn:disabled{opacity:.5;cursor:not-allowed}.library{margin-top:18px}.libraryFilters{display:grid;grid-template-columns:1fr 180px;gap:12px;margin:16px 0}.empty{padding:30px 10px;text-align:center;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}.job{border:1px solid var(--line);padding:15px;border-radius:10px;margin:10px 0;overflow:hidden}.jobHead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.jobTitle{font-size:16px;font-weight:700;overflow-wrap:anywhere;min-width:0}.jobMeta{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.jobState{font-size:12px;white-space:nowrap;color:var(--muted);background:#f0f3f7;padding:3px 8px;border-radius:5px}.jobState.done{color:#216640;background:#edf7ef}.jobState.failed,.jobState.interrupted{color:#a32828;background:#fff0ef}.jobState.running{color:#175eac;background:#eaf3ff}.jobText{font-size:13px;color:var(--text);margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;max-height:110px;overflow:auto}.jobActions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.jobActions .btn{font-size:12px;padding:6px 10px;text-decoration:none}.audioRow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.audioRow audio{width:100%;height:39px;display:block;margin-top:6px}.right:has(.taskbox:not([hidden])){position:static}.taskbox{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}.taskbox pre{min-height:60px;max-height:280px;overflow:auto;font-size:11px;margin-top:8px}.taskbox details{margin-top:8px}.taskbox #taskLog{min-height:100px}.jobError{color:#a32828;font-size:12px;margin:6px 0}.readonly{background:#f3f5f8!important}input[readonly]{background:#f3f5f8!important;color:var(--muted)!important}@media(max-width:600px){.libraryFilters{grid-template-columns:1fr}.jobHead{flex-wrap:wrap}.jobActions .btn{padding:8px}}
+</style>
+</head>
+<body><main>
+<header><div class="eyebrow">LOCAL AUDIO / MLX</div><h1>Qwen3-TTS 本地配音工作台</h1><p>Apple Silicon · MLX-Audio · 本地语音合成</p><div id="connection" class="connection">正在连接本地服务…</div></header>
+<div class="layout">
+<section class="panel" aria-label="推理配置">
+<div class="section"><h2>01 / 模型与音色</h2>
+<div class="tabs" role="group" aria-label="音色模式"><button type="button" data-mode="preset" class="active" aria-pressed="true">内置音色</button><button type="button" data-mode="design" aria-pressed="false">设计音色</button><button type="button" data-mode="clone" aria-pressed="false">克隆音色</button></div>
+<p class="hint" id="modeHint"></p><div id="modelName"></div>
+<div class="row"><div class="field"><label for="precision">模型精度</label><select id="precision"><option value="bf16">BF16 · 未量化</option><option value="8bit">8bit · 量化</option><option value="4bit">4bit · 量化</option></select></div><div class="field"><label for="language">合成语言</label><select id="language"><option>Chinese</option><option>English</option><option>Japanese</option><option>Korean</option><option>German</option><option>French</option><option>Russian</option><option>Portuguese</option><option>Spanish</option><option>Italian</option><option>Auto</option></select></div></div>
+<div class="field" id="presetFields"><span class="label">内置音色</span><div class="voices" id="voiceList" role="group" aria-label="内置音色"></div></div>
+<div class="field" id="styleFields"><label for="style" id="styleLabel">情绪与表达风格（可选）</label><textarea id="style" rows="3" placeholder="例如：自然、沉稳，富有故事感"></textarea><p class="hint" id="styleHint"></p></div>
+<div id="cloneFields" hidden><div class="field"><label for="refAudio">参考音频路径</label><input id="refAudio" value="./voices/my_voice/reference.wav" placeholder="/path/to/reference.wav"></div><div class="field"><label for="refType">参考文本来源</label><select id="refType"><option value="file">读取本地 TXT 文件</option><option value="text">直接输入参考文本</option></select></div><div class="field" id="refFileFields"><label for="refFile">参考文本文件路径</label><input id="refFile" value="./voices/my_voice/reference.txt"></div><div class="field" id="refTextFields" hidden><label for="refText">参考音频实际说出的文字</label><textarea id="refText" rows="3"></textarea></div><p class="hint">路径指向运行服务的 Mac 文件系统（支持 ~ 和绝对路径）。也可在下方历史中点击「作为克隆参考」。使用本人或已获授权的音频，务必检查参考文字与录音一致。</p></div>
+</div>
+<div class="section"><h2>02 / 合成内容</h2><div class="field"><label for="text">需要朗读的文本</label><textarea id="text" rows="4">大家好，今天我给大家介绍一下苹果电脑的本地人工智能推理能力，这才是基于本地的生产力源头。</textarea><p class="hint" id="count"></p></div><div class="field"><label for="speed">语速</label><div class="speed"><input id="speed" type="range" min="0.5" max="2" step="0.1" value="1"><output id="speedValue" for="speed">1.0×</output><button class="btn" type="button" id="resetSpeed">重置</button></div><p class="hint">生成 --speed 参数；具体效果取决于安装版本及模型实现。</p></div></div>
+<div class="section"><h2>03 / 输出与播放</h2><div class="field"><label for="playback">播放方式</label><select id="playback"><option value="save">仅生成文件</option><option value="play" selected>生成完成后浏览器试听</option><option value="stream">Mac 扬声器流式播放（同时保存）</option></select></div><div id="streamFields" hidden><div class="field"><label for="interval">流式音频块时长（秒）</label><select id="interval"><option>0.16</option><option selected>0.32</option><option>0.64</option><option>1.0</option><option>2.0</option></select></div><p class="hint">流式音频由运行 Python 服务的 Mac 播放；生成结束后网页也可试听。</p></div><div id="outputFields"><div class="row"><div class="field"><label for="output">输出目录（服务管理）</label><input id="output" value="./outputs" readonly></div><div class="field"><label for="prefix">音色名称 / 文件名</label><input id="prefix" value="custom_voice" maxlength="70" placeholder="例如：我的专属旁白 01"></div></div><div class="field"><label for="format">音频格式</label><select id="format"><option value="wav">WAV</option><option value="mp3">MP3</option><option value="flac">FLAC</option></select></div><label class="check"><input id="join" type="checkbox" checked>合并音频片段 (--join_audio)</label></div><label class="check"><input id="offline" type="checkbox">仅使用本地缓存 (HF_HUB_OFFLINE=1)</label><label class="check"><input id="quiet" type="checkbox">隐藏 Transformers 普通警告</label></div>
+</section>
+<section class="panel right" aria-label="命令预览"><div class="codehead"><h2>终端命令</h2><div class="actions"><button id="copy" type="button" class="btn">复制命令</button><button id="download" type="button" class="btn">保存 .sh</button></div></div><pre id="command" tabindex="0" aria-label="生成的 Shell 命令"></pre><div id="status" class="status" role="status" aria-live="polite"></div><div class="runbar"><button id="generate" type="button" class="btn primary" disabled>生成音频</button><div id="runStatus" class="status" role="status" aria-live="polite">等待连接服务</div></div><div class="note"><strong>运行方式</strong><br>点击生成后，Python 后端使用当前虚拟环境执行 MLX-Audio。命令预览用于手动调用；后端实际执行时自动创建独立任务目录，防止覆盖同名音色。未缓存模型可能联网下载。</div><div class="taskbox" id="taskbox" hidden><div class="codehead"><h2 id="taskTitle">任务日志</h2><button class="btn" id="closeLog">收起</button></div><p id="taskInfo" class="hint"></p><details id="actualDetails"><summary>实际执行命令</summary><pre id="actualCommand"></pre></details><pre id="taskLog" aria-label="任务日志"></pre></div><details><summary>参数与兼容性说明</summary><p class="hint">模型 ID 按 MLX 社区仓库命名规则生成，切换精度可能需要下载新权重。部分 CLI 参数随版本变化，可用 <code>python -m mlx_audio.tts.generate --help</code> 核对。本工作台所有生成任务均保存音频；流式模式在 Mac 扬声器播放。浏览器试听在文件生成后可用。VoiceDesign 每次生成的音色不保证一致，如需固定音色，建议保存参考音频后使用 Base 克隆。</p></details></section>
+</div><section class="panel library" id="library"><div class="codehead"><div><h2>04 / 音色样本与生成历史</h2><p class="hint" id="libraryStats">等待连接服务</p></div><button id="refresh" class="btn">刷新</button></div><div class="libraryFilters"><input id="search" placeholder="搜索音色名称、文案、模型…" aria-label="搜索历史"><select id="filter" aria-label="筛选历史"><option value="all">全部任务</option><option value="favorite">收藏音色</option><option value="done">已生成</option><option value="active">进行中</option><option value="failed">失败 / 中断</option></select></div><div id="empty" class="empty">暂无音频。生成之后会在这里显示，支持试听、下载及复用为参考音色。</div><div id="jobs"></div></section><footer>Qwen3-TTS Studio · 本地 Python 服务 / 原生 HTML + CSS + JS · V2.0</footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const voices=[['Vivian','明亮女声'],['Serena','温柔女声'],['Uncle_Fu','成熟男声'],['Dylan','北京青年男声'],['Eric','四川男声'],['Ryan','英语活力男声'],['Aiden','英语清朗男声'],['Ono_Anna','日语女声'],['Sohee','韩语女声']];
+const modes={preset:{model:'CustomVoice',hint:'使用 9 种内置音色，可附加情绪和表达指令。',prefix:'custom_voice'},design:{model:'VoiceDesign',hint:'通过自然语言描述创造原创音色，无需参考音频。',prefix:'designed_voice'},clone:{model:'Base',hint:'通过参考音频与原文复用音色，无需重新训练。',prefix:'cloned_voice'}};
+let mode='preset',speaker='Uncle_Fu',styles={preset:'',design:'一位成熟的中国男性，声音低沉有磁性，语速适中，吐字清晰，表达自然。'};
+const quote=s=>"'"+String(s).replace(/'/g,"'\\''")+"'";
+function renderVoices(){ $('voiceList').replaceChildren(...voices.map(([id,desc])=>{const b=document.createElement('button');b.type='button';b.className='voice'+(id===speaker?' active':'');b.setAttribute('aria-pressed',String(id===speaker));const title=document.createElement('b');title.textContent=id;const sub=document.createElement('small');sub.textContent=desc;b.append(title,sub);b.addEventListener('click',()=>{speaker=id;renderVoices();update()});return b})); }
+function changeMode(next){if(next===mode)return;if(mode!=='clone')styles[mode]=$('style').value;if($('prefix').value===modes[mode].prefix)$('prefix').value=modes[next].prefix;mode=next;if(mode!=='clone')$('style').value=styles[mode];update()}
+function update(){
+ document.querySelectorAll('[data-mode]').forEach(b=>{b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))});
+ $('modeHint').textContent=modes[mode].hint;$('presetFields').hidden=mode!=='preset';$('styleFields').hidden=mode==='clone';$('cloneFields').hidden=mode!=='clone';$('styleLabel').textContent=mode==='design'?'新音色描述（必填）':'情绪与表达风格（可选）';$('styleHint').textContent=mode==='design'?'描述性别、年龄、音高、音色、语气及表达风格。':'留空则使用音色默认表达。';
+ $('refFileFields').hidden=$('refType').value!=='file';$('refTextFields').hidden=$('refType').value!=='text';
+ const playback=$('playback').value,stream=playback==='stream',save=true;$('streamFields').hidden=!stream;$('outputFields').hidden=!save;
+ const model='mlx-community/Qwen3-TTS-12Hz-1.7B-'+modes[mode].model+'-'+$('precision').value;$('modelName').textContent=model;
+ const text=$('text').value;$('count').textContent=Array.from(text).length+' 个字符';$('speedValue').value=Number($('speed').value).toFixed(1)+'×';
+ let env=[];if($('offline').checked)env.push('HF_HUB_OFFLINE=1');if($('quiet').checked)env.push('TRANSFORMERS_VERBOSITY=error');
+ const lines=[...env,'python -m mlx_audio.tts.generate','  --model '+model,'  --text '+quote(text)];
+ const errors=[];if(!text.trim())errors.push('请输入需要朗读的文本');
+ if(mode==='preset'){lines.push('  --voice '+speaker);if($('style').value.trim())lines.push('  --instruct '+quote($('style').value))}
+ if(mode==='design'){if(!$('style').value.trim())errors.push('请输入新音色描述');lines.push('  --instruct '+quote($('style').value))}
+ if(mode==='clone'){if(!$('refAudio').value.trim())errors.push('请输入参考音频路径');lines.push('  --ref_audio '+quote($('refAudio').value));if($('refType').value==='file'){if(!$('refFile').value.trim())errors.push('请输入参考文本文件路径');lines.push('  --ref_text "$(cat -- '+quote($('refFile').value)+')"')}else{if(!$('refText').value.trim())errors.push('请输入参考文本');lines.push('  --ref_text '+quote($('refText').value))}}
+ lines.push('  --lang_code '+$('language').value);if(Number($('speed').value)!==1)lines.push('  --speed '+Number($('speed').value).toFixed(1));
+ if(save){if(!$('output').value.trim()||!$('prefix').value.trim())errors.push('请填写音色名称');if(/[\\/:*?"<>|\x00-\x1f]/.test($('prefix').value)||$('prefix').value.trim().startsWith('.'))errors.push('音色名称不能包含特殊文件名字符');lines.push('  --output_path '+quote($('output').value),'  --file_prefix '+quote($('prefix').value));if($('format').value!=='wav')lines.push('  --audio_format '+$('format').value);if($('join').checked)lines.push('  --join_audio')}
+ if(stream){lines.push('  --stream','  --streaming_interval '+$('interval').value,'  --save','  --play')}
+ $('command').textContent=lines.join(' \\\n');$('copy').disabled=$('download').disabled=errors.length>0; if(typeof syncGenerate==='function')syncGenerate(errors.length>0);$('status').className='status'+(errors.length?' err':'');$('status').textContent=errors.join('；');
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>changeMode(b.dataset.mode)));document.querySelectorAll('input,select,textarea').forEach(el=>{el.addEventListener('input',update);el.addEventListener('change',update)});$('resetSpeed').addEventListener('click',()=>{$('speed').value='1';update()});
+$('copy').addEventListener('click',async()=>{const cmd=$('command').textContent;try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(cmd)}catch(e){const t=document.createElement('textarea');t.value=cmd;t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(!ok){$('status').className='status err';$('status').textContent='无法自动复制，请手动选中命令复制。';return}}$('status').className='status ok';$('status').textContent='命令已复制。'});
+$('download').addEventListener('click',()=>{const blob=new Blob(['#!/bin/bash\n\n'+$('command').textContent+'\n'],{type:'text/x-shellscript;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='qwen3-tts-'+mode+'.sh';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').className='status ok';$('status').textContent='已触发 Shell 脚本下载。'});
+
+let serverConfig=null, invalidForm=false, submitting=false, connected=false, selectedJob=null, polling=false;
+const cards=new Map(), pendingAutoplay=new Set();
+const stateLabels={queued:'排队中',running:'生成中',done:'已生成',failed:'失败',interrupted:'已中断'};
+const modeLabels={preset:'内置音色',design:'设计音色',clone:'克隆音色'};
+function syncGenerate(invalid=invalidForm){invalidForm=invalid;$('generate').disabled=invalidForm||!connected||!serverConfig?.mlx_audio||submitting;}
+function runMessage(text,error=false){$('runStatus').textContent=text;$('runStatus').className='status'+(error?' err':'');}
+async function api(path,opts={}){
+ const headers={...(opts.headers||{})};if(opts.method==='POST'){headers['Content-Type']='application/json';headers['X-Studio-Token']=serverConfig?.token||'';}
+ const res=await fetch(path,{...opts,headers,cache:'no-store'});let data;try{data=await res.json()}catch{throw new Error('服务响应异常 ('+res.status+')')}
+ if(!res.ok){if(res.status===403&&opts.method==='POST')connection(false,'令牌失效 · 正在重新连接，请重新提交');throw new Error(data.error||'请求失败');}return data;
+}
+function connection(ok,txt){connected=ok;$('connection').className='connection '+(ok?'ok':'err');$('connection').textContent=txt;syncGenerate();}
+async function connect(){
+ try{serverConfig=await api('/api/config');$('output').value=serverConfig.output;connection(true,serverConfig.mlx_audio?'本地服务已连接 · MLX-Audio 就绪':'本地服务已连接 · 当前 Python 未安装 MLX-Audio');update();if(!serverConfig.mlx_audio)runMessage('请使用原有 MLX-Audio 虚拟环境启动服务。',true);else if(!selectedJob)runMessage('准备就绪');return true;}
+ catch(e){connection(false,'未连接 Python 服务 · 请通过 http://127.0.0.1:8766 打开');runMessage(e.message,true);return false;}
+}
+function formData(){return {mode,speaker,precision:$('precision').value,language:$('language').value,style:$('style').value,text:$('text').value,speed:Number($('speed').value),name:$('prefix').value,format:$('format').value,playback:$('playback').value,interval:$('interval').value,join:$('join').checked,offline:$('offline').checked,quiet:$('quiet').checked,refAudio:$('refAudio').value,refType:$('refType').value,refFile:$('refFile').value,refText:$('refText').value};}
+function node(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function action(label,fn){const b=node('button',label,'btn');b.type='button';b.addEventListener('click',fn);return b;}
+function formatDate(s){if(!s)return '';const d=new Date(s);return isNaN(d)?s:d.toLocaleString('zh-CN',{hour12:false});}
+function bytes(n){return n<1024*1024?(n/1024).toFixed(1)+' KB':(n/1024/1024).toFixed(2)+' MB';}
+function reuse(j,f){changeMode('clone');$('refAudio').value=f.path;$('refType').value='text';$('refText').value=j.text;$('prefix').value=Array.from(j.name).slice(0,55).join('')+'_clone';$('playback').value='play';update();window.scrollTo({top:0,behavior:'smooth'});runMessage('参考音频已填入，请检查实际朗读文本，再输入新配音文案。');}
+function restoreForm(j){changeMode(j.mode);$('precision').value=j.precision;$('language').value=j.language;$('style').value=j.style||'';if(j.speaker)speaker=j.speaker;renderVoices();$('text').value=j.text;$('prefix').value=j.name;$('speed').value=j.speed;$('format').value=j.format;$('playback').value=j.playback;$('interval').value=j.interval||'0.32';$('join').checked=j.join;$('offline').checked=j.offline;$('quiet').checked=j.quiet;if(j.mode==='clone'){$('refAudio').value=j.refAudio;$('refType').value='text';$('refText').value=j.refText;}update();window.scrollTo({top:0,behavior:'smooth'});runMessage('已恢复此任务配置，再次生成将保存为独立文件。');}
+function makeCard(j){
+ const root=node('article',undefined,'job');const head=node('div',undefined,'jobHead');const info=node('div');info.style.minWidth='0';info.append(node('div',j.name,'jobTitle'),node('div',[modeLabels[j.mode],j.precision.toUpperCase(),j.speaker,j.language,formatDate(j.created_at),j.elapsed!=null?j.elapsed+' 秒':''].filter(Boolean).join(' · '),'jobMeta'));head.append(info,node('span',stateLabels[j.status]||j.status,'jobState '+j.status));root.append(head,node('p',j.text,'jobText'));
+ if(j.error)root.append(node('p',j.error,'jobError'));
+ for(const f of j.files||[]){const row=node('div',undefined,'audioRow');row.append(node('div',f.name+' · '+bytes(f.size),'jobMeta'));const audio=node('audio');audio.controls=true;audio.preload='none';audio.src=f.url;audio.addEventListener('play',()=>document.querySelectorAll('audio').forEach(a=>{if(a!==audio&&!a.paused)a.pause()}));row.append(audio);const acts=node('div',undefined,'jobActions');const link=node('a','下载音频','btn');link.href=f.url;link.download=f.name;acts.append(link);if(j.files.length===1)acts.append(action('作为克隆参考',()=>reuse(j,f)));else acts.append(node('span','分段文件需手动确认对应参考文本','hint'));row.append(acts);root.append(row);}
+ const acts=node('div',undefined,'jobActions');acts.append(action('查看日志',()=>{selectedJob=j.id;$('taskbox').hidden=false;loadLog();$('taskbox').scrollIntoView({behavior:'smooth',block:'nearest'});}),action('复用生成配置',()=>restoreForm(j)));
+ const fav=action(j.favorite?'★ 已收藏':'☆ 收藏音色',async()=>{try{const result=await api('/api/jobs/'+j.id+'/favorite',{method:'POST',body:JSON.stringify({favorite:!j.favorite})});j.favorite=result.favorite;fav.textContent=j.favorite?'★ 已收藏':'☆ 收藏音色';const entry=cards.get(j.id);if(entry){entry.data.favorite=j.favorite;entry.sig=signature(entry.data);}applyFilter();}catch(e){runMessage(e.message,true)}});acts.append(fav);root.append(acts);return root;
+}
+function signature(j){return JSON.stringify([j.status,j.favorite,j.error,j.elapsed,j.files]);}
+function applyFilter(){const query=$('search').value.toLowerCase().trim(),filter=$('filter').value;let shown=0;for(const {el,data:j} of cards.values()){const matches=(!query||[j.name,j.text,j.model,j.speaker,j.style].join(' ').toLowerCase().includes(query))&&(filter==='all'||(filter==='favorite'&&j.favorite)||(filter==='done'&&j.status==='done')||(filter==='active'&&['queued','running'].includes(j.status))||(filter==='failed'&&['failed','interrupted'].includes(j.status)));el.hidden=!matches;if(matches)shown++;}$('empty').hidden=shown!==0;$('empty').textContent=cards.size?'没有符合筛选条件的任务。':'暂无音频。生成之后会在这里显示，支持试听、下载及复用为参考音色。';}
+function renderJobs(jobs){const present=new Set(jobs.map(j=>j.id));for(const [id,c] of cards)if(!present.has(id)){c.el.remove();cards.delete(id);}
+ for(let i=0;i<jobs.length;i++){const j=jobs[i],old=cards.get(j.id),sig=signature(j);let el;if(old&&old.sig===sig){el=old.el;old.data=j;}else{el=makeCard(j);if(old)old.el.replaceWith(el);cards.set(j.id,{el,data:j,sig});}const current=$('jobs').children[i];if(current!==el)$('jobs').insertBefore(el,current||null);if(pendingAutoplay.has(j.id)&&['done','failed','interrupted'].includes(j.status)){pendingAutoplay.delete(j.id);if(j.status==='done'){const a=el.querySelector('audio');if(a)a.play().catch(()=>runMessage('音频已生成，浏览器限制自动播放，请点击音频播放器。'));}}}
+ const done=jobs.filter(j=>j.status==='done').length,active=jobs.filter(j=>['queued','running'].includes(j.status)).length;$('libraryStats').textContent=`${jobs.length} 个任务 · ${done} 个已完成 · ${active} 个进行中`;applyFilter();}
+async function loadLog(){const id=selectedJob;if(!id)return;try{const j=await api('/api/jobs/'+id);if(selectedJob!==id)return;$('taskTitle').textContent=j.name+' · 任务日志';$('taskInfo').textContent=(stateLabels[j.status]||j.status)+(j.elapsed!=null?' · '+j.elapsed+' 秒':'');$('actualCommand').textContent=j.command||'';const log=$('taskLog'),txt=j.log||j.error||'等待后端输出…';if(log.textContent!==txt){const atBottom=log.scrollHeight-log.scrollTop-log.clientHeight<30;log.textContent=txt;if(atBottom)log.scrollTop=log.scrollHeight;}if(j.status==='failed'||j.status==='interrupted')runMessage(j.error||'任务未完成',true);else if(j.status==='done')runMessage('已生成：'+j.name+'，可在下方试听。');else runMessage(j.name+' · '+stateLabels[j.status]);}catch(e){runMessage(e.message,true)}}
+async function refreshJobs(){if(polling)return;polling=true;try{if(!connected&&!(await connect()))return;const data=await api('/api/jobs');renderJobs(data.jobs);if(selectedJob&&!$('taskbox').hidden)await loadLog();}catch(e){connection(false,'本地服务连接中断 · 正在重连');runMessage(e.message,true);}finally{polling=false;}}
+$('generate').addEventListener('click',async()=>{if(submitting)return;submitting=true;syncGenerate();runMessage('正在提交任务…');const data=formData();try{const j=await api('/api/jobs',{method:'POST',body:JSON.stringify(data)});selectedJob=j.id;if(data.playback==='play')pendingAutoplay.add(j.id);$('taskbox').hidden=false;runMessage('任务已加入队列');await refreshJobs();await loadLog();}catch(e){runMessage(e.message,true)}finally{submitting=false;syncGenerate();}});
+$('closeLog').addEventListener('click',()=>{$('taskbox').hidden=true;selectedJob=null;});$('refresh').addEventListener('click',refreshJobs);$('search').addEventListener('input',applyFilter);$('filter').addEventListener('change',applyFilter);
+renderVoices();update();connect().then(refreshJobs);setInterval(refreshJobs,1800);
+</script>
+<!-- VOICE_ANALYSIS_V3 -->
+<script>
+/* Qwen3-TTS Studio V3: add-on; keeps the original generation form and APIs. */
+(()=>{
+'use strict';
+const init=()=>{
+const design=document.querySelector('[data-mode="design"]');
+const style=document.getElementById('style');
+if(!design||!style){console.error('Voice Analysis: missing design tab or #style');return;}
+if(document.getElementById('va-tab'))return;
+const tabs=design.parentElement, originalButtons=[...tabs.querySelectorAll('[data-mode]')];
+const sheet=document.createElement('style');sheet.textContent=`
+#va-tab{white-space:nowrap} .va-four-tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.va-four-tabs.va-active [data-mode]{background:transparent!important;color:var(--muted,#637083)!important;box-shadow:none!important}
+.va-four-tabs.va-active #va-tab{background:var(--panel,#fff);color:var(--accent,#175eac);box-shadow:0 1px 5px #14213116}
+.va-hide{display:none!important} #va-pane{padding:14px 0 2px} #va-pane[hidden]{display:none!important}
+#va-pane h3{font-size:15px;margin:17px 0 9px} #va-pane .va-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#va-pane .va-small{font-size:12px;color:var(--muted,#637083);line-height:1.6} #va-pane .va-tag{font:11px ui-monospace,monospace;color:var(--accent,#175eac);background:var(--soft,#eaf3ff);border-radius:5px;padding:4px 7px;overflow-wrap:anywhere}
+#va-pane .va-drop{border:1px dashed #9bafc5;border-radius:10px;background:var(--soft,#eaf3ff);padding:15px;margin:10px 0}
+#va-pane .va-drop input{width:100%;background:transparent;border:none;padding:5px 0} #va-pane audio{width:100%;margin:8px 0} #va-pane .va-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#va-pane .va-cell{border:1px solid var(--line,#dfe5ec);border-radius:8px;padding:8px 10px;min-width:0} #va-pane .va-cell b{display:block;font-size:11px;color:var(--muted,#637083);margin-bottom:3px} #va-pane .va-cell span{overflow-wrap:anywhere}
+#va-pane textarea{width:100%;min-height:110px} #va-pane .va-action{width:100%;margin:9px 0} #va-pane button:disabled{opacity:.5;cursor:not-allowed}
+#va-pane .va-status{padding:9px 11px;border:1px solid var(--line,#dfe5ec);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font-size:12px} #va-pane .va-error{color:#a32828} #va-pane pre{min-height:0;max-height:260px;overflow:auto;font-size:12px}
+#va-pane .va-check{display:flex;align-items:flex-start;gap:7px;font-size:12px;font-weight:400} #va-pane .va-check input{width:auto;margin-top:4px;flex:none} #va-pane .va-notice{padding:10px;border-radius:8px;background:var(--soft,#eaf3ff);font-size:12px;margin:12px 0}
+@media(max-width:460px){.va-four-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+`;document.head.append(sheet);
+const tab=document.createElement('button');tab.type='button';tab.id='va-tab';tab.textContent='音色分析';tab.setAttribute('aria-pressed','false');tabs.append(tab);tabs.classList.add('va-four-tabs');
+const pane=document.createElement('div');pane.id='va-pane';pane.hidden=true;pane.innerHTML=`
+<div class="va-top"><strong>参考音频 → 原创音色设计</strong><span class="va-tag">Qwen2-Audio · 4bit</span></div>
+<p class="va-small">本地理解音色与表达风格，不提取原始声纹用于合成。</p>
+<div class="va-drop"><label for="va-file">选择参考音频</label><input type="file" id="va-file" accept=".wav,.mp3,.m4a,.flac,.ogg,.aac,.aiff,.aif,.opus,.webm,.mp4,audio/*"><p id="va-file-info" class="va-small">支持 WAV / MP3 / M4A / FLAC 等，最大 50 MB。</p><audio id="va-player" controls hidden preload="metadata"></audio></div>
+<div class="field"><label for="va-offset">分析起始时间（秒）</label><input id="va-offset" type="number" min="0" max="86400" step="0.1" value="0"><p class="va-small">从该时间开始分析最多 30 秒。建议选择 10～30 秒无背景音乐的单人语音。</p></div>
+<label class="va-check"><input id="va-offline" type="checkbox">仅使用本地模型缓存（首次下载请勿勾选）</label>
+<label class="va-check"><input id="va-consent" type="checkbox">确认我有权使用该音频进行分析，并将设计独立音色而非模仿特定人物。</label>
+<button id="va-start" class="btn primary va-action" type="button">开始分析音色</button><div id="va-status" class="va-status" role="status" aria-live="polite">等待选择音频</div>
+<div id="va-result" hidden><h3>01 / 音色特征</h3><div id="va-grid" class="va-grid"></div><h3>02 / 听觉概括</h3><div id="va-summary" class="va-small" style="white-space:pre-wrap;overflow-wrap:anywhere"></div>
+<h3>03 / 原创音色设计描述</h3><p class="va-small">下面的提示词可编辑。建议调整音高、颗粒感、共鸣等特征，以便生成有独立辨识度的声音。</p><textarea id="va-draft" rows="6" maxlength="3500"></textarea>
+<button id="va-import" class="btn primary va-action" type="button">导入音色设计 →</button><button id="va-export" class="btn" type="button">导出分析 JSON</button>
+<details><summary>查看模型原始输出</summary><pre id="va-raw"></pre></details><div class="va-notice">模型描述是主观听感，不是声学测量或身份鉴定。原创再设计并不自动排除声音人格权益或其他侵权风险。</div></div>`;tabs.after(pane);
+const $=id=>document.getElementById(id);const hidden=[];let active=false, token='', current=null, result=null, playerURL='', busy=false;
+const labels={gender:'性别听感',age:'年龄听感',pitch:'音高',brightness:'明亮度',thickness:'厚度',texture:'颗粒感',breathiness:'气声',resonance:'共鸣听感',speed:'语速',rhythm:'节奏',articulation:'咬字',intonation:'语调',emotion:'情绪',style:'表达风格'};
+function show(){if(active)return;active=true;tabs.classList.add('va-active');tab.setAttribute('aria-pressed','true');pane.hidden=false;
+ // Hide original form controls, not the history, using reversible classes.
+ for(const child of [...tabs.parentElement.children]){if(child!==tabs&&child!==pane&& !/^H[1-6]$/.test(child.tagName)){child.classList.add('va-hide');hidden.push(child);}}
+ const section=tabs.parentElement;if(section.classList.contains('section')){for(const el of [...section.parentElement.children]){if(el!==section&&el.classList.contains('section')){el.classList.add('va-hide');hidden.push(el);}}}
+ if(!current&&!result)config().catch(e=>status(e.message,true));
+}
+function hide(){if(!active)return;active=false;tabs.classList.remove('va-active');tab.setAttribute('aria-pressed','false');pane.hidden=true;hidden.splice(0).forEach(el=>el.classList.remove('va-hide'));}
+tab.addEventListener('click',show);originalButtons.forEach(b=>b.addEventListener('click',hide,true));
+function status(text,error=false){$('va-status').textContent=text;$('va-status').classList.toggle('va-error',error);}
+async function json(url,opts={}){const r=await fetch(url,{cache:'no-store',...opts});let data;try{data=await r.json()}catch{throw Error('服务器返回非 JSON 响应，请确认后端已升级。')}if(!r.ok)throw Error(data.error||`HTTP ${r.status}`);return data;}
+async function config(){const [base,extra]=await Promise.all([json('/api/config'),json('/api/voice-analysis/config')]);token=base.token;if(!base.mlx_audio)throw Error('当前 Python 未安装 mlx-audio。');if(!extra.ffmpeg)throw Error('缺少 ffmpeg，请先执行 brew install ffmpeg。');return extra;}
+function toggle(){ $('va-start').disabled=busy||!$('va-file').files.length||!$('va-consent').checked; $('va-file').disabled=busy; $('va-offset').disabled=busy; $('va-offline').disabled=busy; }
+$('va-consent').addEventListener('change',toggle);$('va-file').addEventListener('change',()=>{if(playerURL)URL.revokeObjectURL(playerURL);playerURL='';const f=$('va-file').files[0];$('va-player').hidden=true; $('va-player').removeAttribute('src');$('va-player').load(); if(f){playerURL=URL.createObjectURL(f);$('va-player').src=playerURL;$('va-player').hidden=false;$('va-file-info').textContent=`${f.name} · ${(f.size/1048576).toFixed(2)} MB`;$('va-offset').value='0';status('准备就绪');}toggle();});
+$('va-player').addEventListener('loadedmetadata',()=>{const d=$('va-player').duration;if(Number.isFinite(d))$('va-file-info').textContent+=` · ${d.toFixed(1)} 秒`;});
+function render(r){result=r;$('va-result').hidden=false;$('va-grid').replaceChildren(...Object.entries(labels).map(([k,label])=>{const el=document.createElement('div');el.className='va-cell';const b=document.createElement('b');b.textContent=label;const s=document.createElement('span');s.textContent=r.profile?.[k]||'不确定';el.append(b,s);return el;}));$('va-summary').textContent=r.summary;$('va-draft').value=r.design_prompt;$('va-raw').textContent=r.raw;}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function poll(id){for(;;){let j;try{j=await json('/api/voice-analysis/'+id);}catch(e){throw e;}status(j.stage+(j.status==='running'?' · 首次可能需要下载模型':'')+(j.elapsed?` · ${j.elapsed}s`:''));if(j.status==='done'){render(j.result);return;}if(j.status==='failed')throw Error(j.error||'分析失败');await sleep(1200);}}
+$('va-start').addEventListener('click',async()=>{if(busy)return;const f=$('va-file').files[0];if(!f||!$('va-consent').checked)return;if(f.size>50*1048576||f.size===0){status('文件大小须在 1 字节至 50 MB 之间',true);return;}const offset=Number($('va-offset').value);if(!Number.isFinite(offset)||offset<0||offset>86400){status('请输入有效的起始秒数',true);return;}busy=true;toggle();result=null;$('va-result').hidden=true;status('正在检查本地环境…');try{await config();status('正在上传到本机服务…');const params=new URLSearchParams({filename:f.name,offset:String(offset),offline:$('va-offline').checked?'1':'0'});const j=await json('/api/voice-analysis?'+params,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Studio-Token':token},body:f});current=j.id;try{sessionStorage.setItem('qwen-va-job',current);}catch{}await poll(current);}catch(e){status(e.message,true);}finally{busy=false;toggle();}});
+$('va-import').addEventListener('click',()=>{const draft=$('va-draft').value.trim();if(!draft){status('请填写原创音色设计描述',true);return;}hide();design.click();style.value=draft;style.dispatchEvent(new Event('input',{bubbles:true}));style.dispatchEvent(new Event('change',{bubbles:true}));style.focus();style.scrollIntoView({block:'center',behavior:'smooth'});});
+$('va-export').addEventListener('click',()=>{if(!result)return;const url=URL.createObjectURL(new Blob([JSON.stringify({...result,design_prompt:$('va-draft').value,model:'mlx-community/Qwen2-Audio-7B-Instruct-4bit'},null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='voice-profile.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+toggle();try{current=sessionStorage.getItem('qwen-va-job');}catch{}if(current&&/^[a-f0-9]{32}$/.test(current)){busy=true;toggle();poll(current).catch(e=>{status(e.message,true);current=null;try{sessionStorage.removeItem('qwen-va-job');}catch{}}).finally(()=>{busy=false;toggle();});}
+};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+
+<!-- SUBTITLE_ALIGNMENT_V4 -->
+<script>
+/* V4: preserves the existing studio and adds generation options + persistent subtitle results. */
+(()=>{'use strict';
+function init(){
+const $=id=>document.getElementById(id), anchor=$('format'), text=$('text'), join=$('join');
+if(!anchor||!text||!join||$('sa-config')){console.error('V4: missing output anchors');return;}
+const css=document.createElement('style');css.textContent=`
+#sa-config,#sa-results{border:1px solid var(--line,#dce3eb);border-radius:10px;padding:14px;margin:16px 0;min-width:0} #sa-config h3,#sa-results h3{font-size:15px;margin:0 0 10px} .sa-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px} .sa-check{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:400} .sa-check input{width:auto;flex:none;margin:0} .sa-muted{font-size:12px;color:var(--muted,#637083);line-height:1.6;overflow-wrap:anywhere} .sa-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between} #sa-config input[type=number],#sa-config select,#sa-config textarea{width:100%} #sa-config [hidden],#sa-results [hidden]{display:none!important} #sa-results audio{width:100%;margin:10px 0} #sa-preview{background:#19212b;color:white;padding:20px 10px;min-height:72px;border-radius:8px;text-align:center;font-size:20px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap} #sa-preview .sa-lit{color:#ffd850} #sa-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0} #sa-links a{font-size:12px;padding:5px 8px;border:1px solid var(--line,#dce3eb);border-radius:5px;color:var(--accent,#175eac);text-decoration:none} #sa-table-wrap{max-height:260px;overflow:auto} #sa-table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums} #sa-table td,#sa-table th{text-align:left;padding:5px 7px;border-bottom:1px solid var(--line,#dce3eb)} #sa-table tbody tr{cursor:pointer} #sa-table tbody tr:hover{background:var(--soft,#eaf3ff)} #sa-status{white-space:pre-wrap;max-height:180px;overflow:auto} .sa-bad{color:#a32828!important} #sa-results select{max-width:100%} @media(max-width:400px){.sa-grid{grid-template-columns:1fr}}
+`;document.head.append(css);
+const config=document.createElement('div');config.id='sa-config';config.innerHTML=`<h3>字幕与逐字时间表 <small class="sa-muted">V4</small></h3>
+<label class="sa-check"><input id="sa-enabled" type="checkbox" checked>合成后自动生成字幕</label>
+<div id="sa-options"><p class="sa-muted">使用最终音频对齐；原音频始终保存，以下格式可多选。</p>
+<div class="sa-grid" id="sa-formats">${[['srt','SRT 常规字幕'],['json','JSON 逐字时间表'],['ass','ASS 逐字高亮'],['vtt','VTT 网页字幕'],['csv','CSV 时间表'],['lrc','LRC 歌词时间轴'],['txt','TXT 原始文案']].map(([v,l])=>`<label class="sa-check"><input type="checkbox" value="${v}" ${['srt','json','ass'].includes(v)?'checked':''}>${l}</label>`).join('')}</div>
+<div class="field" style="margin-top:12px"><label for="sa-model">强制对齐模型</label><select id="sa-model"><option value="bf16">Qwen3-ForcedAligner 0.6B · BF16</option><option value="8bit">Qwen3-ForcedAligner 0.6B · 8-bit</option></select></div>
+<div class="sa-grid"><div class="field"><label for="sa-lang">对齐语言</label><select id="sa-lang"><option value="">跟随合成语言</option>${['Chinese','English','Japanese','Korean','German','French','Russian','Portuguese','Spanish','Italian'].map(x=>`<option>${x}</option>`).join('')}</select></div><div class="field"><label for="sa-max">每行目标字数</label><input id="sa-max" type="number" value="18" min="8" max="64" step="1"></div></div>
+<label class="sa-check"><input id="sa-punct" type="checkbox" checked>优先按标点分句</label><details><summary>实际朗读文本（可选）</summary><p class="sa-muted">例如将“2026年”改为“二零二六年”。字幕按此文本生成，原合成文本不变。请与最终实际发音一致。</p><textarea id="sa-spoken" rows="3" maxlength="16000" placeholder="留空使用原合成文本"></textarea></details>
+<p class="sa-muted">开启后自动合并音频。单次最长 5 分钟；较长文案请分段。中文按模型原生字级结果，英文/混合文本可能按词对齐。</p></div>`;
+// Put inside the original output section, so V3's analysis tab can hide it naturally.
+const output=anchor.closest('.section')||anchor.closest('.field')?.parentElement||anchor.parentElement;output.append(config);
+const results=document.createElement('section');results.id='sa-results';results.innerHTML=`<div class="sa-row"><h3>字幕与时间轴 · 生成记录</h3><button class="btn" type="button" id="sa-refresh">刷新</button></div><p class="sa-muted">选择合成记录，查看处理状态、下载文件并试听同步字幕。</p><select id="sa-jobs" aria-label="字幕任务"><option value="">暂无字幕任务</option></select><p id="sa-status" class="sa-muted" role="status">等待生成</p><div id="sa-detail" hidden><div id="sa-links"></div><audio id="sa-audio" controls preload="metadata"></audio><div id="sa-preview" aria-label="同步字幕预览"></div><div class="sa-row"><small id="sa-meta" class="sa-muted"></small><small id="sa-time" class="sa-muted"></small></div><details><summary>逐字/词时间表（点击跳转）</summary><div id="sa-table-wrap"><table id="sa-table"><thead><tr><th>文字</th><th>开始 ms</th><th>结束 ms</th><th>时长 ms</th></tr></thead><tbody></tbody></table></div></details></div>`;
+const side=document.querySelector('.panel.right')||document.querySelector('.layout')||output.parentElement;side.append(results);
+let settings;try{settings=JSON.parse(localStorage.getItem('qwen-studio-subtitles-v4')||'null')}catch{};
+if(settings){$('sa-enabled').checked=settings.enabled!==false;$('sa-model').value=settings.precision||'bf16';$('sa-max').value=settings.max_chars||18;$('sa-punct').checked=settings.punctuation!==false;$('sa-lang').value=settings.language||'';if(Array.isArray(settings.formats))document.querySelectorAll('#sa-formats input').forEach(x=>x.checked=settings.formats.includes(x.value));}
+function read(){return {enabled:$('sa-enabled').checked,formats:[...document.querySelectorAll('#sa-formats input:checked')].map(x=>x.value),precision:$('sa-model').value,max_chars:Number($('sa-max').value),punctuation:$('sa-punct').checked,language:$('sa-lang').value};}
+function sync(){const s=read();$('sa-options').hidden=!s.enabled;if(s.enabled&&s.formats.length&&!join.checked){join.checked=true;join.dispatchEvent(new Event('change',{bubbles:true}));}try{localStorage.setItem('qwen-studio-subtitles-v4',JSON.stringify(s));}catch{}}
+config.addEventListener('change',sync);join.addEventListener('change',()=>{if($('sa-enabled').checked&&read().formats.length&&!join.checked){$('sa-enabled').checked=false;sync();}});sync();
+const nativeFetch=window.fetch.bind(window);let selected='',jobs=[],loaded='',timeline=null,autoSelect='',loading=false,refreshAgain=false,fetchSequence=0;
+async function responseJSON(url,opts){const r=await nativeFetch(url,{cache:'no-store',...opts});const j=await r.json();if(!r.ok)throw Error(j.error||`HTTP ${r.status}`);return j;}
+// Only intercept the original JSON POST /api/jobs; other routes and V3 are unchanged.
+window.fetch=async function(input,opts){let request=input instanceof Request?input:null;const url=new URL(request?request.url:String(input),location.href),method=(opts?.method||request?.method||'GET').toUpperCase();
+if(url.origin===location.origin&&url.pathname==='/api/jobs'&&method==='POST'){
+let body=opts?.body;if(body===undefined&&request)body=await request.clone().text();if(typeof body==='string'){
+let obj;try{obj=JSON.parse(body)}catch{};if(obj&&typeof obj==='object'&&!Array.isArray(obj)){
+const s=read();if(s.enabled&&s.formats.length){obj.subtitles={formats:s.formats,precision:s.precision,max_chars:s.max_chars,punctuation:s.punctuation,language:s.language,spoken_text:$('sa-spoken').value};obj.join=true;}
+else obj.subtitles={formats:[]};const newBody=JSON.stringify(obj);if(request){input=new Request(request,{...opts,body:newBody});opts=undefined;}else opts={...opts,body:newBody};
+}}const r=await nativeFetch(input,opts);if(r.ok){r.clone().json().then(j=>{if(j.alignment){autoSelect=j.id;refresh();}}).catch(()=>{});}return r;
+}return nativeFetch(input,opts);};
+function status(s,bad=false){$('sa-status').textContent=s;$('sa-status').classList.toggle('sa-bad',bad);}
+function showAt(){if(!timeline)return;const ms=Math.round($('sa-audio').currentTime*1000);$('sa-time').textContent=(ms/1000).toFixed(3)+' s';const c=timeline.cues.find(c=>c.start<=ms&&ms<c.end);const preview=$('sa-preview');if(!c){preview.textContent='';return;}preview.replaceChildren(...timeline.characters.slice(c.unit_start,c.unit_end).map(u=>{const span=document.createElement('span');span.textContent=u.display_text;span.className=ms>=u.start?'sa-lit':'';return span;}));}
+$('sa-audio').addEventListener('timeupdate',showAt);$('sa-audio').addEventListener('seeked',showAt);
+function clearDetail(){loaded='';timeline=null;$('sa-detail').hidden=true;$('sa-audio').pause();$('sa-audio').removeAttribute('src');$('sa-audio').load();}
+async function render(){const j=jobs.find(x=>x.id===selected);if(!j){clearDetail();status('等待生成');return;}const a=j.alignment;
+if(a.status!=='done'||j.status!=='done'){if(loaded)clearDetail();const error=a.error||j.error||'';status((j.status==='failed'||j.status==='interrupted'?'语音任务未完成':a.stage||a.status)+(error?'\n'+error:''),!!error);return;}
+status(`字幕已生成 · ${a.unit_count} 个对齐单元 · ${a.cue_count} 段字幕`+(a.warnings?.length?'\n'+a.warnings.join('\n'):''));
+if(loaded===j.id)return;clearDetail();const seq=++fetchSequence;const t=await responseJSON(a.timeline_url);if(seq!==fetchSequence||selected!==j.id)return;timeline=t;loaded=j.id;$('sa-detail').hidden=false;
+$('sa-links').replaceChildren(...a.files.map(f=>{const link=document.createElement('a');link.href=f.url;link.download=f.name;link.textContent=f.name.split('.').pop().toUpperCase();return link;}));
+$('sa-audio').src=j.files[0].url;$('sa-meta').textContent=`${t.granularity==='character'?'字符级':'原生词/混合粒度'} · ${t.timestamp_resolution_ms}ms 模型分辨率`;
+const tbody=$('sa-table').querySelector('tbody');tbody.replaceChildren(...t.characters.map(u=>{const tr=document.createElement('tr');for(const value of [u.text,u.start,u.end,u.duration]){const td=document.createElement('td');td.textContent=value;tr.append(td);}tr.addEventListener('click',()=>{$('sa-audio').currentTime=u.start/1000;showAt();});return tr;}));showAt();}
+async function refresh(){if(loading){refreshAgain=true;return;}loading=true;try{const data=await responseJSON('/api/jobs');jobs=data.jobs.filter(j=>j.alignment);if(autoSelect&&jobs.some(j=>j.id===autoSelect)){selected=autoSelect;autoSelect='';}if(!jobs.some(j=>j.id===selected))selected=jobs[0]?.id||'';const select=$('sa-jobs');const current=[...select.options].map(x=>x.value).join(',');const next=jobs.map(x=>x.id).join(',');if(current!==next||!jobs.length){select.replaceChildren(...(jobs.length?jobs.map(j=>new Option(`${j.name} · ${j.created_at?.slice(0,19).replace('T',' ')||''}`,j.id)):[new Option('暂无字幕任务','')]));}select.value=selected;await render();}catch(e){status(e.message,true);}finally{loading=false;if(refreshAgain){refreshAgain=false;refresh();}}}
+$('sa-jobs').addEventListener('change',()=>{selected=$('sa-jobs').value;fetchSequence++;clearDetail();render().catch(e=>status(e.message,true));});$('sa-refresh').addEventListener('click',refresh);refresh();setInterval(()=>{if(!document.hidden)refresh();},2500);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+
+</script>
+
+<!-- ASR_V1 -->
+<script>
+/* Qwen3-ASR: local speech-to-text, added as the first tab; TTS plumbing is untouched. */
+(()=>{
+'use strict';
+const init=()=>{
+const tabs=document.querySelector('.tabs');
+const ttsText=document.getElementById('text');
+if(!tabs||!ttsText||document.getElementById('asr-tab'))return;
+const $=id=>document.getElementById(id);
+const css=document.createElement('style');
+css.textContent=`
+.tabs.asr-five-tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.tabs.asr-active #asr-tab{background:#fff;color:var(--accent,#175eac);box-shadow:0 1px 5px #14213116}
+.tabs.asr-active [data-mode]{background:transparent!important;color:var(--muted,#637083)!important;box-shadow:none!important}
+#asr-tab{white-space:nowrap}
+#asr-pane{padding:14px 0 2px}#asr-pane[hidden]{display:none!important}
+.asr-hide{display:none!important}
+#asr-pane h3{font-size:15px;margin:17px 0 9px}
+#asr-pane .asr-small{font-size:12px;color:var(--muted,#637083);line-height:1.6;overflow-wrap:anywhere}
+#asr-pane .asr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#asr-pane .asr-tag{font:11px ui-monospace,monospace;color:var(--accent,#175eac);background:var(--soft,#eaf3ff);border-radius:5px;padding:4px 7px}
+#asr-pane .asr-drop{border:1px dashed #9bafc5;border-radius:10px;background:var(--soft,#eaf3ff);padding:15px;margin:10px 0}
+#asr-pane .asr-drop input{width:100%;background:transparent;border:none;padding:5px 0}
+#asr-pane audio{width:100%;margin:8px 0}
+#asr-pane .asr-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#asr-pane .asr-check{display:flex;align-items:flex-start;gap:7px;font-size:12px;font-weight:400;margin:8px 0}
+#asr-pane .asr-check input{width:auto;margin-top:4px;flex:none}
+#asr-pane .asr-status{padding:9px 11px;border:1px solid var(--line,#dfe5ec);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0;font-size:12px}
+#asr-pane .asr-error{color:#a32828}
+#asr-pane .asr-action{width:100%;margin:9px 0}
+#asr-pane textarea{width:100%;min-height:120px;font-size:14px;line-height:1.7}
+#asr-pane .asr-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0}
+#asr-pane .asr-actions .btn{font-size:12px;padding:7px 6px;width:100%}
+#asr-pane details{margin-top:8px}#asr-pane pre{max-height:220px;overflow:auto;font-size:12px}
+#asr-pane button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:640px){.tabs.asr-five-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:400px){.tabs.asr-five-tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}#asr-pane .asr-grid,#asr-pane .asr-actions{grid-template-columns:1fr}}
+`;document.head.append(css);
+tabs.classList.add('asr-five-tabs');
+tabs.setAttribute('aria-label','工作台功能');
+const tab=document.createElement('button');tab.type='button';tab.id='asr-tab';tab.textContent='语音转文字';tab.setAttribute('aria-pressed','false');
+tabs.insertBefore(tab,tabs.firstChild);
+const pane=document.createElement('div');pane.id='asr-pane';pane.hidden=true;pane.innerHTML=`
+<div class="asr-top"><strong>音频 → 文字</strong><span class="asr-tag">Qwen3-ASR · 本地</span></div>
+<p class="asr-small">上传音频或视频，由本地 Qwen3-ASR 转写为文字。音频只在本机临时处理，转写结束后自动删除临时文件。</p>
+<div class="asr-drop"><label for="asr-file">选择音频 / 视频文件</label><input type="file" id="asr-file" accept=".wav,.mp3,.m4a,.flac,.ogg,.aac,.aiff,.aif,.opus,.webm,.mp4,.mov,.mkv,.m4v,audio/*,video/*"><p id="asr-file-info" class="asr-small">支持 WAV / MP3 / M4A / FLAC / MP4 等，最大 100 MB、30 分钟。</p><audio id="asr-player" controls hidden preload="metadata"></audio></div>
+<div class="asr-grid"><div class="field"><label for="asr-language">识别语言</label><select id="asr-language"><option value="">自动检测</option></select></div><div class="field"><label for="asr-model">识别模型</label><select id="asr-model"></select></div></div>
+<label class="asr-check"><input id="asr-offline" type="checkbox">仅使用本地模型缓存（首次使用请勿勾选）</label>
+<details><summary>上下文 / 热词（可选）</summary><p class="asr-small">可填写人名、专有名词或领域词汇，帮助模型识别得更准确。</p><textarea id="asr-context" rows="2" maxlength="500" placeholder="例如：MLX-Audio、Qwen3、通义千问"></textarea></details>
+<button id="asr-start" class="btn primary asr-action" type="button">开始转写</button><div id="asr-status" class="asr-status" role="status" aria-live="polite">等待选择音频</div>
+<div id="asr-result" hidden><h3>01 / 转写文本</h3><textarea id="asr-text" rows="8" placeholder="转写结果"></textarea><p id="asr-meta" class="asr-small"></p><div class="asr-actions"><button id="asr-copy" class="btn" type="button">复制全文</button><button id="asr-download" class="btn" type="button">下载 TXT</button><button id="asr-use" class="btn" type="button">填入合成文本</button></div><details><summary>识别片段与语言</summary><pre id="asr-raw"></pre></details><div class="asr-small">模型输出可能存在错别字或漏字，请在编辑框核对后再使用。</div></div>`;
+tabs.after(pane);
+let cfg=null,token='',busy=false,active=false,current=null,result=null,sourceName='transcript',playerURL='';
+const hidden=[];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const fmt=s=>{const m=Math.floor(s/60),r=(s%60).toFixed(1).padStart(4,'0');return String(m).padStart(2,'0')+':'+r};
+function status(t,bad=false){$('asr-status').textContent=t;$('asr-status').classList.toggle('asr-error',bad);}
+async function json(url,opts={}){const r=await fetch(url,{cache:'no-store',...opts});let data;try{data=await r.json()}catch{throw Error('服务器返回非 JSON 响应，请确认后端已升级。')}if(!r.ok)throw Error(data.error||`HTTP ${r.status}`);return data}
+async function ensure(){
+ if(cfg)return cfg;
+ const [base,extra]=await Promise.all([json('/api/config'),json('/api/asr/config')]);
+ token=base.token;
+ if(!base.mlx_audio)throw Error('当前 Python 未安装 mlx-audio。');
+ if(!extra.ffmpeg)throw Error('缺少 ffmpeg，请先执行 brew install ffmpeg。');
+ cfg=extra;
+ const lang=$('asr-language');lang.replaceChildren(new Option('自动检测',''),...extra.languages.map(x=>new Option(x,x)));
+ const labels={'1.7B-bf16':'Qwen3-ASR 1.7B · BF16','1.7B-8bit':'Qwen3-ASR 1.7B · 8bit','0.6B-8bit':'Qwen3-ASR 0.6B · 8bit'};
+ $('asr-model').replaceChildren(...extra.models.map(m=>{const o=new Option((labels[m.id]||m.name)+(m.cached?'':' · 未缓存'),m.id);if(!m.cached&&extra.offline_forced)o.disabled=true;return o;}));
+ $('asr-model').value=extra.default_model||extra.models[0]?.id||'';
+ $('asr-file-info').textContent=`支持 WAV / MP3 / M4A / FLAC / MP4 等，最大 ${Math.round(extra.max_bytes/1048576)} MB、${Math.round(extra.max_seconds/60)} 分钟。`;
+ return extra;
+}
+function sync(){
+ const on=busy;
+ $('asr-start').disabled=on||!$('asr-file').files.length;
+ for(const id of ['asr-file','asr-language','asr-model','asr-offline','asr-context'])$(id).disabled=on;
+}
+function hideOriginal(){
+ for(const child of [...tabs.parentElement.children]){
+  if(child!==tabs&&child!==pane&&!/^H[1-6]$/.test(child.tagName)){child.classList.add('asr-hide');hidden.push(child);}
+ }
+ const section=tabs.parentElement;
+ if(section.classList.contains('section')){
+  for(const el of [...section.parentElement.children]){
+   if(el!==section&&el.classList.contains('section')){el.classList.add('asr-hide');hidden.push(el);}
+  }
+ }
+}
+function show(){
+ if(active)return;
+ if(tabs.classList.contains('va-active')){
+  const on=tabs.querySelector('[data-mode].active')||tabs.querySelector('[data-mode]');
+  if(on)on.click();
+ }
+ active=true;tabs.classList.add('asr-active');tab.setAttribute('aria-pressed','true');pane.hidden=false;
+ hideOriginal();sync();
+ ensure().catch(e=>status(e.message,true));
+}
+function hide(){
+ if(!active)return;
+ active=false;tabs.classList.remove('asr-active');tab.setAttribute('aria-pressed','false');pane.hidden=true;
+ hidden.splice(0).forEach(el=>el.classList.remove('asr-hide'));
+}
+tab.addEventListener('click',show);
+tabs.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',hide));
+const vaTab=document.getElementById('va-tab');if(vaTab)vaTab.addEventListener('click',hide);
+function render(r){
+ result=r;$('asr-result').hidden=false;$('asr-text').value=r.text;
+ const segs=(r.segments||[]).map(s=>`${s.start!=null?fmt(s.start):'--:--'} → ${s.end!=null?fmt(s.end):'--:--'}  ${s.text}`).join('\n');
+ $('asr-raw').textContent=segs||'（模型未返回分段时间）';
+ $('asr-meta').textContent=`检测语言：${r.language||'未检测到'} · 音频 ${Number(r.duration||0).toFixed(1)} 秒 · 转写用时 ${r.elapsed??'?'} 秒 · ${r.model}`;
+ status('转写完成，可编辑、复制或导出文本。');
+}
+async function poll(id){
+ for(;;){
+  const j=await json('/api/asr/'+id);
+  status(j.stage+(j.status==='running'?' · 本地推理中':'')+(j.elapsed?` · ${j.elapsed}s`:''));
+  if(j.status==='done'){render(j.result);return j}
+  if(j.status==='failed')throw Error(j.error||'转写失败');
+  await sleep(1200);
+ }
+}
+$('asr-file').addEventListener('change',()=>{
+ if(playerURL)URL.revokeObjectURL(playerURL);playerURL='';
+ const f=$('asr-file').files[0];
+ $('asr-player').hidden=true;$('asr-player').removeAttribute('src');$('asr-player').load();
+ $('asr-result').hidden=true;result=null;
+ if(f){playerURL=URL.createObjectURL(f);$('asr-player').src=playerURL;$('asr-player').hidden=false;sourceName=f.name.replace(/\.[^.]+$/,'')||'transcript';$('asr-file-info').textContent=`${f.name} · ${(f.size/1048576).toFixed(2)} MB`;status('准备就绪');}
+ else status('等待选择音频');
+ sync();
+});
+$('asr-player').addEventListener('loadedmetadata',()=>{const d=$('asr-player').duration;if(Number.isFinite(d))$('asr-file-info').textContent+=` · ${d.toFixed(1)} 秒`;});
+$('asr-start').addEventListener('click',async()=>{
+ if(busy)return;
+ const f=$('asr-file').files[0];
+ if(!f)return;
+ busy=true;sync();result=null;$('asr-result').hidden=true;status('正在检查本地环境…');
+ try{
+  const extra=await ensure();
+  if(!f.size||f.size>extra.max_bytes)throw Error(`文件大小须在 1 字节至 ${Math.round(extra.max_bytes/1048576)} MB 之间`);
+  status('正在上传到本机服务…');
+  const params=new URLSearchParams({filename:f.name,language:$('asr-language').value,model:$('asr-model').value,offline:$('asr-offline').checked?'1':'0',context:$('asr-context').value});
+  const j=await json('/api/asr?'+params,{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Studio-Token':token},body:f});
+  current=j.id;try{sessionStorage.setItem('qwen-asr-job',current)}catch{}
+  await poll(current);
+ }catch(e){status(e.message,true);try{sessionStorage.removeItem('qwen-asr-job')}catch{}}finally{busy=false;sync()}
+});
+$('asr-copy').addEventListener('click',async()=>{
+ const text=$('asr-text').value;if(!text)return;
+ try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(text);status('已复制全文。');}
+ catch(e){$('asr-text').focus();$('asr-text').select();let ok=false;try{ok=document.execCommand('copy')}catch{}status(ok?'已复制全文。':'无法自动复制，请按 Command+C。',!ok)}
+});
+$('asr-download').addEventListener('click',()=>{
+ const text=$('asr-text').value;if(!text)return;
+ const url=URL.createObjectURL(new Blob([text+'\n'],{type:'text/plain;charset=utf-8'}));
+ const a=document.createElement('a');a.href=url;a.download=(sourceName||'transcript')+'.txt';document.body.append(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$('asr-use').addEventListener('click',()=>{
+ const text=$('asr-text').value.trim();if(!text)return;
+ hide();
+ const preset=tabs.querySelector('[data-mode="preset"]');if(preset)preset.click();
+ ttsText.value=text;ttsText.dispatchEvent(new Event('input',{bubbles:true}));ttsText.dispatchEvent(new Event('change',{bubbles:true}));
+ ttsText.focus();ttsText.scrollIntoView({block:'center',behavior:'smooth'});
+ status('已填入合成文本。');
+});
+sync();
+ensure().catch(()=>{});
+try{current=sessionStorage.getItem('qwen-asr-job')}catch{}
+if(current&&/^[a-f0-9]{32}$/.test(current)){
+ busy=true;sync();
+ poll(current).catch(e=>{status(e.message,true);current=null;try{sessionStorage.removeItem('qwen-asr-job')}catch{}}).finally(()=>{busy=false;sync()});
+}
+};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body></html>
